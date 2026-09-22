@@ -4,7 +4,7 @@
   "workspaces": {
     "": {
       "dependencies": {
-        "@reuelworks/short": "^1.0.0-beta.2",
+        "@reuelworks/short": "^1.0.0-beta.5",
         "@tailwindcss/cli": "^4.3.3",
         "tailwindcss": "^4.3.3",
       },
@@ -96,7 +96,7 @@
 
     "@parcel/watcher-win32-x64": ["@parcel/watcher-win32-x64@2.5.1", "", { "os": "win32", "cpu": "x64" }, "sha512-9lHBdJITeNR++EvSQVUcaZoWupyHfXe1jZvGZ06O/5MflPcuPLtEphScIBL+AiCWBO46tDSHzWyD0uDmmZqsgA=="],
 
-    "@reuelworks/short": ["@reuelworks/short@1.0.0-beta.2", "", { "dependencies": { "@tailwindcss/cli": "^4.3.3", "jsdom": "^30.0.1", "tailwindcss": "^4.3.3" }, "bin": { "short": "cli.mjs", "shortjs": "cli.mjs" } }, "sha512-GENjByneF1ZQf/cAfOpI77SVd19SmOVSmmKNJzeceveJurBXtE6fiBs7MKx1qJIVU7q18rxKgqs/NowzQnTaNQ=="],
+    "@reuelworks/short": ["@reuelworks/short@1.0.0-beta.6", "", { "dependencies": { "@tailwindcss/cli": "^4.3.3", "jsdom": "^30.0.1", "tailwindcss": "^4.3.3" }, "bin": { "short": "cli.mjs", "shortjs": "cli.mjs" } }, "sha512-+l7ev0l1PMTxs9SvLcqnHLLD779OvpuPAXhRgiEF83TUiVao8mwYTSUA+NtNZ2b772fO3OxKXHHO7B8bDxN58w=="],
 
     "@tailwindcss/cli": ["@tailwindcss/cli@4.3.3", "", { "dependencies": { "@parcel/watcher": "2.5.1", "@tailwindcss/node": "4.3.3", "@tailwindcss/oxide": "4.3.3", "enhanced-resolve": "^5.24.1", "mri": "^1.2.0", "picocolors": "^1.1.1", "tailwindcss": "4.3.3" }, "bin": { "tailwindcss": "dist/index.mjs" } }, "sha512-ZvS/n1ZHOBKcVlhkt8l5NNr1EDXk1NboYO5CYDOs6NUmvT9z6bzkwsosaJftY57T/3gWNzWMJzIXLodZC8ssdw=="],
 
