@@ -1,0 +1,11 @@
+pub User {
+  id: int
+  username: str
+}
+
+pub Credential {
+  user_id: int
+  username: str
+  password_hash: str
+  salt: str
+}

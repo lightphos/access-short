@@ -1,0 +1,104 @@
+use cnx.db.*
+use cnx.dbSqlite.*
+use domain.model
+
+fix SCHEMA = "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL, salt TEXT NOT NULL)"
+
+fn copyText(value: str) -> str {
+  ret value + ""
+}
+
+pub fn init(path: str) -> bool {
+  val conn = open(path)
+  if !conn.isOpen() {
+    ret false
+  }
+  val status = conn.exec(SCHEMA)
+  conn.close()
+  ret status == DB_DONE
+}
+
+pub fn randomSalt(path: str) -> str {
+  val conn = open(path)
+  if !conn.isOpen() {
+    ret ""
+  }
+  val stmt = conn.prepare("SELECT lower(hex(randomblob(16)))")
+  var salt = ""
+  if stmt.isOpen() {
+    if stmt.step() == DB_ROW {
+      val row = stmt.row()
+      salt = copyText(row.text(0))
+    }
+    stmt.finalize()
+  }
+  conn.close()
+  ret salt
+}
+
+pub fn usernameExists(path: str, username: str) -> bool {
+  val conn = open(path)
+  if !conn.isOpen() {
+    ret true
+  }
+  val stmt = conn.prepare("SELECT 1 FROM users WHERE username = ? COLLATE NOCASE LIMIT 1")
+  if !stmt.isOpen() {
+    conn.close()
+    ret true
+  }
+  stmt.bindText(1, username)
+  val found = stmt.step() == DB_ROW
+  stmt.finalize()
+  conn.close()
+  ret found
+}
+
+pub fn insertUser(path: str, username: str, passwordHash: str, salt: str) -> long {
+  val conn = open(path)
+  if !conn.isOpen() {
+    ret 0
+  }
+  val stmt = conn.prepare("INSERT INTO users (username, password_hash, salt) VALUES (?, ?, ?)")
+  if !stmt.isOpen() {
+    conn.close()
+    ret 0
+  }
+  stmt.bindText(1, username)
+  stmt.bindText(2, passwordHash)
+  stmt.bindText(3, salt)
+  val status = stmt.step()
+  stmt.finalize()
+  var id = 0
+  if status == DB_DONE {
+    id = conn.lastInsertRowid()
+  }
+  conn.close()
+  ret id
+}
+
+pub fn findCredential(path: str, username: str) -> Credential {
+  val found = Credential { user_id: 0, username: "", password_hash: "", salt: "" }
+  val conn = open(path)
+  if !conn.isOpen() {
+    ret found
+  }
+  val stmt = conn.prepare("SELECT id, username, password_hash, salt FROM users WHERE username = ? COLLATE NOCASE LIMIT 1")
+  if !stmt.isOpen() {
+    conn.close()
+    ret found
+  }
+  stmt.bindText(1, username)
+  if stmt.step() != DB_ROW {
+    stmt.finalize()
+    conn.close()
+    ret found
+  }
+  val row = stmt.row()
+  val id = row.asInt(0)
+  val storedUser = copyText(row.text(1))
+  val storedHash = copyText(row.text(2))
+  val storedSalt = copyText(row.text(3))
+  stmt.finalize()
+  conn.close()
+  ret Credential { user_id: id, username: storedUser, password_hash: storedHash, salt: storedSalt }
+}

@@ -29,6 +29,76 @@
     @apply text-2xl font-bold text-gray-800 text-center
 }
 
+/* ─── Auth Forms ─── */
+.auth-card {
+    @apply bg-white rounded-2xl shadow-xl p-8 space-y-5 border border-gray-100;
+}
+
+.auth-eyebrow {
+    @apply mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-500;
+}
+
+.auth-field {
+    @apply flex flex-col gap-1.5;
+}
+
+.auth-label {
+    @apply text-sm font-medium text-gray-700;
+}
+
+.auth-help {
+    @apply text-xs text-gray-500;
+}
+
+.auth-status {
+    @apply rounded-lg border px-3 py-2 text-center text-sm;
+}
+
+.auth-status--error {
+    @apply border-red-200 bg-red-50 text-red-700;
+}
+
+.auth-status--success {
+    @apply border-green-200 bg-green-50 text-green-700;
+}
+
+.auth-status--info {
+    @apply border-blue-200 bg-blue-50 text-blue-700;
+}
+
+.auth-alt {
+    @apply text-center text-sm text-gray-600;
+}
+
+.auth-link {
+    @apply border-0 bg-transparent p-0 align-baseline;
+}
+
+.frm-btn:disabled {
+    @apply cursor-not-allowed opacity-60;
+}
+
+/* ─── Signed-in Home ─── */
+.home-avatar {
+    @apply mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-indigo-600 text-2xl font-bold text-white shadow-md;
+}
+
+.home-subtitle {
+    @apply mt-1 text-sm text-gray-500;
+}
+
+.home-user {
+    @apply rounded-xl border border-indigo-100 bg-indigo-50/60 px-4 py-4 text-center;
+}
+
+.home-username {
+    @apply mt-1 text-2xl font-bold text-gray-800;
+}
+
+.btn-signout {
+    @apply bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-500;
+}
+
 /* ─── Counter Component ─── */
 .ct-card {
     @apply bg-white rounded-xl shadow-lg p-6 text-center;

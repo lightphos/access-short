@@ -2,3 +2,5 @@
 /node_modules/
 /dist/
 /.short/
+/server/out/
+*.db

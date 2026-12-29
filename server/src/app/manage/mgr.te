@@ -1,0 +1,85 @@
+use db.access
+use domain.model
+use domain.password
+use std.str
+
+pub fix MIN_USERNAME = 3
+pub fix MAX_USERNAME = 32
+pub fix MIN_PASSWORD = 6
+pub fix MAX_PASSWORD = 128
+
+pub AuthResult {
+  ok: bool
+  status: long
+  message: str
+  user_id: long
+  username: str
+}
+
+fn fail(status: long, message: str) -> AuthResult {
+  ret AuthResult {
+    ok: false,
+    status: status,
+    message: message,
+    user_id: 0,
+    username: ""
+  }
+}
+
+fn ok(status: long, message: str, user: User) -> AuthResult {
+  ret AuthResult { ok: true, status: status, message: message, user_id: user.id, username: user.username }
+}
+
+fn validateUsername(username: str) -> str {
+  val n = len(username)
+  if n < MIN_USERNAME || n > MAX_USERNAME {
+    ret fmt("Username must be between ", MIN_USERNAME, " and ", MAX_USERNAME, " characters")
+  }
+  if str.has(username, " ") || str.has(username, "\t") || str.has(username, "\n") || str.has(username, "\r") {
+    ret "Username cannot contain whitespace"
+  }
+  ret ""
+}
+
+pub fn signUp(dbPath: str, rawUsername: str, rawPassword: str) -> AuthResult {
+  val username = str.trim(rawUsername)
+  val usernameError = validateUsername(username)
+  if usernameError != "" {
+    ret fail(400, usernameError)
+  }
+  val plen = len(rawPassword)
+  if plen < MIN_PASSWORD {
+    ret fail(400, fmt("Password must be at least ", MIN_PASSWORD, " characters"))
+  }
+  if plen > MAX_PASSWORD {
+    ret fail(400, fmt("Password must be at most ", MAX_PASSWORD, " characters"))
+  }
+  if access.usernameExists(dbPath, username) {
+    ret fail(409, "Username is already taken")
+  }
+  var salt = access.randomSalt(dbPath)
+  if salt == "" {
+    salt = password.makeSalt(username)
+  }
+  val hash = password.hashPassword(rawPassword, salt)
+  val id = access.insertUser(dbPath, username, hash, salt)
+  if id <= 0 {
+    ret fail(500, "Could not create account")
+  }
+  ret ok(201, "Account created", User { id: id, username: username })
+}
+
+pub fn signIn(dbPath: str, rawUsername: str, rawPassword: str) -> AuthResult {
+  val username = str.trim(rawUsername)
+  if username == "" || rawPassword == "" {
+    ret fail(400, "Username and password are required")
+  }
+  val credential = access.findCredential(dbPath, username)
+  if credential.user_id == 0 {
+    ret fail(401, "Invalid username or password")
+  }
+  if !password.passwordMatches(rawPassword, credential.salt, credential.password_hash) {
+    ret fail(401, "Invalid username or password")
+  }
+  ret ok(200, "Signed in", User { id: credential.user_id, username: credential.username })
+}
