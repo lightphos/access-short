@@ -46,8 +46,12 @@ Both auth endpoints return JSON shaped like:
 ```
 
 Errors return `{ "ok": false, "message": "..." }` with the matching HTTP status.
-Users are stored in SQLite with a per-user salt and a salted iterative password
-hash (not plaintext; swap in a standard KDF when Terse exposes crypto).
+Users are stored in SQLite with a per-user salt and a
+`PBKDF2-HMAC-SHA256` password hash (`pbkdf2-sha256$<iterations>$<hex>`, not
+plaintext) implemented by the sibling pure-Terse `crypto` package in
+`../terse/lib/crypto/crypto.te`. Salts come from SQLite `randomblob(16)` with a
+`crypto.makeSalt` fallback; password hashing and verification use
+`crypto.hashPassword` and `crypto.verifyPassword`.
 
 ## Frontend (Short.js)
 
