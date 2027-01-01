@@ -5,6 +5,7 @@
 // Run:
 //   ACCESS_DB=server/access.db ACCESS_PORT=8777 ./server/out/access-api
 
+use cnx.nhttp
 use cnx.http.*
 use cnx.db.*
 use cnx.dbSqlite.*
@@ -16,16 +17,6 @@ use domain.password
 use manage.mgr
 use time.tim
 
-pub ApiRsp {
-  status: long,
-  body: str,
-  ctype: str
-}
-
-fn corsHeaders() -> str {
-  ret "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
-}
-
 fn accessDbFile() -> str {
   val configured = env("ACCESS_DB")
   ret configured == "" ? "access.db" : configured
@@ -36,44 +27,19 @@ fn accessListenPort() -> long {
   ret configured == "" ? 8777 : parse(configured)
 }
 
-fn reasonFor(status: long) -> str {
-  if status == 201 { ret "Created" }
-  if status == 204 { ret "No Content" }
-  if status == 400 { ret "Bad Request" }
-  if status == 401 { ret "Unauthorized" }
-  if status == 403 { ret "Forbidden" }
-  if status == 404 { ret "Not Found" }
-  if status == 405 { ret "Method Not Allowed" }
-  if status == 409 { ret "Conflict" }
-  if status == 500 { ret "Internal Server Error" }
-  ret "OK"
+fn jsonRsp(status: Status, body: str) -> Rsp {
+  ret Rsp { status: status, body: body, ctype: APP_JSON }
 }
 
-fn formatApiResponse(r: ApiRsp) -> str {
-  val n = len(r.body)
-  ret fmt(
-    "HTTP/1.1 ", r.status, " ", reasonFor(r.status), "\r\n",
-    "Content-Type: ", r.ctype, "\r\n",
-    "Content-Length: ", n, "\r\n",
-    corsHeaders(),
-    "Connection: close\r\n\r\n",
-    r.body
-  )
-}
-
-fn jsonResponse(status: long, body: str) -> ApiRsp {
-  ret ApiRsp { status: status, body: body, ctype: APP_JSON }
-}
-
-fn errorResponse(status: long, message: str) -> ApiRsp {
+fn errorResponse(status: Status, message: str) -> Rsp {
   val root = json.object(
     ["ok", "message"],
     [json.from_bool(false), json.from_string(message)]
   )
-  ret jsonResponse(status, json.stringify(root))
+  ret jsonRsp(status, json.stringify(root))
 }
 
-fn authResponse(result: AuthResult) -> ApiRsp {
+fn authResponse(result: AuthResult) -> Rsp {
   val userJson = result.ok
     ? json.object(
         ["id", "username"],
@@ -84,50 +50,50 @@ fn authResponse(result: AuthResult) -> ApiRsp {
     ["ok", "message", "user"],
     [json.from_bool(result.ok), json.from_string(result.message), userJson]
   )
-  ret jsonResponse(result.status, json.stringify(root))
+  ret jsonRsp(statusOf(result.status), json.stringify(root))
 }
 
-fn handleSignupRequest(r: Req) -> ApiRsp {
+fn handleSignupRequest(r: Req) -> Rsp {
   val parsed = json.parse(r.body)
   if !json.valid(parsed) {
-    ret errorResponse(400, "Invalid JSON body")
+    ret errorResponse(Status.bad_request, "Invalid JSON body")
   }
   if json.kind(parsed) != "object" {
-    ret errorResponse(400, "JSON body must be an object")
+    ret errorResponse(Status.bad_request, "JSON body must be an object")
   }
   val ju = json.get(parsed, "username")
   val jp = json.get(parsed, "password")
   if json.kind(ju) != "string" || json.kind(jp) != "string" {
-    ret errorResponse(400, "Username and password must be strings")
+    ret errorResponse(Status.bad_request, "Username and password must be strings")
   }
   ret authResponse(mgr.signUp(accessDbFile(), json.as_string(ju), json.as_string(jp)))
 }
 
-fn handleSigninRequest(r: Req) -> ApiRsp {
+fn handleSigninRequest(r: Req) -> Rsp {
   val parsed = json.parse(r.body)
   if !json.valid(parsed) {
-    ret errorResponse(400, "Invalid JSON body")
+    ret errorResponse(Status.bad_request, "Invalid JSON body")
   }
   if json.kind(parsed) != "object" {
-    ret errorResponse(400, "JSON body must be an object")
+    ret errorResponse(Status.bad_request, "JSON body must be an object")
   }
   val ju = json.get(parsed, "username")
   val jp = json.get(parsed, "password")
   if json.kind(ju) != "string" || json.kind(jp) != "string" {
-    ret errorResponse(400, "Username and password must be strings")
+    ret errorResponse(Status.bad_request, "Username and password must be strings")
   }
   ret authResponse(mgr.signIn(accessDbFile(), json.as_string(ju), json.as_string(jp)))
 }
 
-fn handle(r: Req) -> ApiRsp {
+fn handle(r: Req) -> Rsp {
   if r.method == "OPTIONS" {
-    ret ApiRsp { status: 204, body: "", ctype: TXT_PLAIN }
+    ret Rsp { status: Status.no_content, body: "", ctype: TXT_PLAIN }
   }
   if r.get() {
-    "/" => ret jsonResponse(200, "{\"ok\":true,\"service\":\"access-api\"}")
-    "/api/health" => ret jsonResponse(200, "{\"ok\":true,\"service\":\"access-api\"}")
-    "/api/signin" => ret errorResponse(405, "Use POST for /api/signin")
-    "/api/signup" => ret errorResponse(405, "Use POST for /api/signup")
+    "/" => ret success("{\"ok\":true,\"service\":\"access-api\"}", APP_JSON)
+    "/api/health" => ret success("{\"ok\":true,\"service\":\"access-api\"}", APP_JSON)
+    "/api/signin" => ret errorResponse(Status.method_not_allowed, "Use POST for /api/signin")
+    "/api/signup" => ret errorResponse(Status.method_not_allowed, "Use POST for /api/signup")
   }
   if r.post() {
     "/api/signup" => ret handleSignupRequest(r)
@@ -135,31 +101,17 @@ fn handle(r: Req) -> ApiRsp {
     "/api/signin" => ret handleSigninRequest(r)
     "/signin" => ret handleSigninRequest(r)
   }
-  ret errorResponse(404, "Not found")
+  ret errorResponse(Status.not_found, "Not found")
 }
 
 go {
   val dbFile = accessDbFile()
   if !access.init(dbFile) {
     pr("access-api: failed to initialize database at " + dbFile)
-  } else {
-    val listenPort = accessListenPort()
-    pr("access-api listening on :" + fmt(listenPort) + " (db: " + dbFile + ")")
-    val listener = sock.listen(listenPort)
-    lp true {
-      val client = sock.accept(listener)
-      if client < 0 {
-        skip
-      }
-      val raw = sock.recv(client)
-      if len(raw) == 0 {
-        sock.close(client)
-        skip
-      }
-      val rq = parseReq(raw)
-      val rs = handle(rq)
-      sock.send(client, formatApiResponse(rs))
-      sock.close(client)
-    }
-  }
+    ret
+  } 
+  
+  val listenPort = accessListenPort()
+  pr("access-api listening on :" + fmt(listenPort) + " (db: " + dbFile + ")")
+  nhttp.asrv(listenPort, handle, corsHeaders())
 }
