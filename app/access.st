@@ -13,8 +13,8 @@
       <section id="signin-panel" class="auth-panel" aria-labelledby="signin-title">
         <form id="signin-form" class="auth-card" novalidate>
           <div class="text-center">
-            <cmp txt="Access" cls="auth-eyebrow"></cmp>
-            <cmp id="signin-title" txt="Sign In" cls="hdr-sh" hdr="1"></cmp>
+            <apptitle />
+            <cmp id="signin-title" txt="Sign In" cls="hdr-sh" hdr="1" />
           </div>
 
           <usr
@@ -54,8 +54,8 @@
       <section id="signup-panel" class="auth-panel hidden" aria-labelledby="signup-title">
         <form id="signup-form" class="auth-card" novalidate>
           <div class="text-center">
-            <cmp txt="Access" cls="auth-eyebrow"></cmp>
-            <cmp id="signup-title" txt="Sign Up" cls="hdr-sh" hdr="1"></cmp>
+            <apptitle />
+            <cmp id="signup-title" txt="Sign Up" cls="hdr-sh" hdr="1" />
           </div>
 
           <usr
@@ -100,6 +100,7 @@
     ${panelToggle.init}
     <script type="module">
       import { alert, btn, cmp, lnk, pwd, tgl, usr } from '@reuelworks/short';
+      import { apptitle } from './app.js';
 
       const panelToggle = tgl({
         'signin-panel': false,
@@ -107,7 +108,7 @@
       });
       const panelToggleProp = (panelToggle.init.match(/__tgl:[a-z0-9]+/i) || [])[0] || '';
 
-      return { alert, btn, cmp, lnk, panelToggle, panelToggleProp, pwd, usr };
+      return { alert, apptitle, btn, cmp, lnk, panelToggle, panelToggleProp, pwd, usr };
     </script>
     <script type="module" src="./access.js"></script>
   </body>

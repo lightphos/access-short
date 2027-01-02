@@ -9,7 +9,7 @@
     "clean": "bun -e \"for (const dir of ['dist', '.short', 'server/out']) require('node:fs').rmSync(dir, { recursive: true, force: true })\""
   },
   "dependencies": {
-    "@reuelworks/short": "1.0.0-beta.7",
+    "@reuelworks/short": "../../../short.js",
     "@tailwindcss/cli": "^4.3.3",
     "tailwindcss": "^4.3.3"
   },

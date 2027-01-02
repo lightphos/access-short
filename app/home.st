@@ -11,8 +11,8 @@
     <main class="max-w-md mx-auto mb-5">
       <section id="home-panel" class="auth-card hidden" aria-labelledby="home-title">
         <div class="text-center">
-          <cmp txt="Access" cls="auth-eyebrow"></cmp>
-          <div id="home-avatar" class="home-avatar" aria-hidden="true"></div>
+          <apptitle />
+          <cmp id="home-avatar" cls="home-avatar" aria-hidden="true" />
           <cmp id="home-title" txt="Welcome back!" cls="hdr-sh" hdr="1"></cmp>
           <alert kind="success" txt="You are signed in." cls="home-subtitle"></alert>
         </div>
@@ -31,7 +31,8 @@
 
     <script type="module">
       import { alert, btn, cmp } from '@reuelworks/short';
-      return { alert, btn, cmp };
+      import { apptitle } from './app.js';
+      return { alert, apptitle, btn, cmp };
     </script>
     <script type="module" src="./home.js"></script>
   </body>

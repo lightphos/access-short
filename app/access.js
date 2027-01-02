@@ -161,7 +161,6 @@ const signupForm = elem('signup-form');
 
 if (signinForm) {
   listen('signin-form', 'submit', async (event, form) => {
-    event.preventDefault();
     const result = await submitAuth({
       form,
       mode: 'signin',
@@ -182,7 +181,6 @@ if (signinForm) {
 
 if (signupForm) {
   listen('signup-form', 'submit', async (event, form) => {
-    event.preventDefault();
     const result = await submitAuth({
       form,
       mode: 'signup',
@@ -212,13 +210,11 @@ if (signupForm) {
 }
 
 listen('show-signup', 'click', (event) => {
-  event.preventDefault();
   clearStatus('signin-status');
   showPanel('signup');
 });
 
 listen('show-signin', 'click', (event) => {
-  event.preventDefault();
   clearStatus('signup-status');
   showPanel('signin');
 });
