@@ -13,7 +13,7 @@
         <div class="text-center">
           <cmp txt="Access" cls="auth-eyebrow"></cmp>
           <div id="home-avatar" class="home-avatar" aria-hidden="true"></div>
-          <h1 id="home-title" class="hdr-sh">Welcome back!</h1>
+          <cmp id="home-title" txt="Welcome back!" cls="hdr-sh" hdr="1"></cmp>
           <alert kind="success" txt="You are signed in." cls="home-subtitle"></alert>
         </div>
 

@@ -14,7 +14,7 @@
         <form id="signin-form" class="auth-card" novalidate>
           <div class="text-center">
             <cmp txt="Access" cls="auth-eyebrow"></cmp>
-            <h1 id="signin-title" class="hdr-sh">Sign In</h1>
+            <cmp id="signin-title" txt="Sign In" cls="hdr-sh" hdr="1"></cmp>
           </div>
 
           <usr
@@ -55,7 +55,7 @@
         <form id="signup-form" class="auth-card" novalidate>
           <div class="text-center">
             <cmp txt="Access" cls="auth-eyebrow"></cmp>
-            <h1 id="signup-title" class="hdr-sh">Sign Up</h1>
+            <cmp id="signup-title" txt="Sign Up" cls="hdr-sh" hdr="1"></cmp>
           </div>
 
           <usr

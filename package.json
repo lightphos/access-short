@@ -5,6 +5,7 @@
     "build": "node scripts/copy-short.mjs dist && bunx short app --root . --out ./dist",
     "api:build": "make api",
     "api:start": "make run-api",
+    "start": "bun run api:start & bun run dev & wait",
     "clean": "bun -e \"for (const dir of ['dist', '.short', 'server/out']) require('node:fs').rmSync(dir, { recursive: true, force: true })\""
   },
   "dependencies": {
